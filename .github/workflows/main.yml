@@ -1,12 +1,10 @@
-name: Deploy JoinKit Site to GitHub Pages
+name: JoinKit Site Deploy
 
 on:
   push:
     branches:
       - main
-    paths:
-      - "site/**"
-      - ".github/workflows/deploy-site.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,11 +12,11 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "joinkit-pages"
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -27,8 +25,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate files
+        run: |
+          test -f site/index.html
+          test -f site/manifest.json
+          if [ -f worker.js ]; then node --check worker.js; fi
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
