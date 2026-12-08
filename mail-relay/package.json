@@ -1,0 +1,10 @@
+{
+  "name": "joinkit-mail-relay",
+  "version": "1.0.0",
+  "description": "Tiny SMTP relay for JoinKit. Apps Script cannot open SMTP sockets, so it calls this service, which sends through smtp.gmail.com with a Gmail App Password.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "check": "node --check server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "nodemailer": "^6.9.16" },
+  "license": "MIT"
+}

@@ -1,0 +1,15 @@
+name = "joinkit"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+
+[assets]
+directory = "./site"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "joinkit-db"
+database_id = "917fc142-2e12-47fb-a2f1-8aada4071f07"
+
+# Set SUPER_ADMIN_SECRET (and optional DEFAULT_APPS_SCRIPT_URL) in Worker Secrets/Variables:
+# npx wrangler secret put SUPER_ADMIN_SECRET

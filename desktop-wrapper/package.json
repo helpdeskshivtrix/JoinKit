@@ -1,0 +1,9 @@
+{
+  "name": "joinkit-desktop",
+  "version": "1.0.0",
+  "description": "JoinKit Windows desktop app",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "build-exe": "electron-builder --win portable" },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^24.13.3" },
+  "build": { "appId": "in.co.shivtrix.joinkit.desktop", "productName": "JoinKit", "files": ["main.js", "../site/**/*"], "win": { "target": "portable" } }
+}

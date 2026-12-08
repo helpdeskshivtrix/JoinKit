@@ -1,0 +1,7 @@
+{
+  "name": "joinkit-tests",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "backend": "node backend_test.js", "ui": "node ui_test.js" },
+  "devDependencies": { "playwright": "^1.48.0" }
+}
