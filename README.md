@@ -1,35 +1,15 @@
-# JoinKit
+# JoinKit by ShivTrix Enterprises (Commercial Edition)
 
-Asset management + employee onboarding / offboarding for small and medium companies.
-Multi-tenant SaaS on **Google Sheets + Google Apps Script** (same backbone as Attandance Pro): one master registry sheet lists the companies, and every company gets its own data workbook.
+Commercial operations, onboarding/offboarding, and asset/crew tracking platform built on **Cloudflare Workers + Cloudflare D1** (primary database & auth) with an **optional per-company Google Apps Script + dedicated Google Sheet backup** and **optional SMTP mail relay** (defaulting to Google `MailApp` when Apps Script email notifications are used).
 
-| Area | What you get |
-| --- | --- |
-| **Assets** | Register with auto tags (LAP-00001), categories, serial/warranty/cost, depreciation (straight-line book value), assign / return / transfer / repair / lost / retire, full movement ledger, maintenance log, CSV import, stock-take (audit) by scanning |
-| **QR** | Printable QR label for every asset and badge for every employee. Scan to open the asset, assign by scan (scan employee, scan assets, confirm), employees confirm receipt by scanning the item, stock-take by scan. Anyone who scans a label sees a **lost-and-found page** (company + contact only, never the holder) |
-| **Onboarding** | Template checklists with owners (Employee / Manager / HR / IT / Asset / Finance), due dates, document upload tasks, policy acknowledgements, auto-complete "issue laptop" when a laptop is assigned |
-| **Offboarding** | Exit checklist + one task per asset the person holds (closed automatically when the return is recorded), exit cannot complete while assets are out, portal access closes the moment the exit is completed |
-| **Employee portal** | Mobile-first PWA: my assets (+ confirm receipt), my tasks, upload documents, request an asset / report fault / return / lost, profile, change password. Managers also get team view and approvals |
-| **E-mail** | Invitations (single-use activation links), password reset, asset assigned / returned receipts, task assignments, request decisions, exit confirmation, daily overdue reminders, weekly warranty digest, stock-take summary. Google mail service by default, or real **SMTP with a Gmail App Password** through the included relay |
-| **Admin** | Dashboard, requests inbox, reports (9, CSV), activity audit trail, settings, categories, template editor, weekly Drive backup |
-| **Platforms** | Web + installable PWA (GitHub Pages), Android APK, Windows EXE, iOS (unsigned IPA) built by GitHub Actions |
+## Architecture & Data Isolation
+* **Primary Cloud Database (`Cloudflare D1`)**: Stores `clients`, `sessions`, and `client_records` keyed per `client_id` so each company's data stays isolated with zero cross-company overwrites.
+* **Optional Google Apps Script + Separate Company Google Sheet**: Each client can optionally provide an Apps Script `/exec` URL and optional `sheet_id`. Backups replace that company's `Current_Data` snapshot cleanly without appending duplicate rows or touching other companies.
+* **Email Delivery**: Uses Google's built-in `MailApp` by default when triggered from Apps Script (no password needed, subject to Google account daily sending limits), with `mail-relay/` included if you want a signed SMTP relay using a Gmail App Password.
+* **Frontend (`site/`)**: Static web app / PWA ready for Cloudflare Workers static asset hosting or GitHub Pages.
 
-## Bundle layout
-```
-backend/            Code.gs (paste into Apps Script) + appsscript.json (manifest)
-site/               the web app (static files, no build step)
-mail-relay/         optional SMTP relay (Node) - Gmail App Password sending
-mobile-wrapper/     Capacitor config (Android / iOS)
-desktop-wrapper/    Electron wrapper (Windows)
-scripts/            Android manifest patcher (camera permission)
-tests/              backend end-to-end tests + browser UI tests
-.github/workflows/  0 CI, 1 Pages, 2 Android, 3 iOS, 4 Windows, 5 optional Apps Script deploy
-SETUP.md            step-by-step installation   <- start here
-ARCHITECTURE.md     data model, API, flows
-SECURITY.md         security model and limits
-```
-
-## Quick start
-Read **SETUP.md**. In short: paste `backend/Code.gs` into a new Apps Script project, run `initializeJoinKit`, deploy as Web App, push this folder to GitHub (Pages), paste the `/exec` URL on the home page, create your first company in *Platform admin*.
-
-Icons are intentionally not included. Put `icon-192.png` and `icon-512.png` in `site/icons/` when ready.
+## Quick Setup
+1. Create your Cloudflare D1 database (`joinkit-db`), put its `database_id` in `wrangler.toml`, and apply `schema.sql`.
+2. Set `SUPER_ADMIN_SECRET` in Cloudflare Worker Secrets (`npx wrangler secret put SUPER_ADMIN_SECRET`).
+3. Push the repository to GitHub and deploy via Cloudflare Workers (or Wrangler).
+4. Open `/superadmin.html` to create client accounts, then open `/admin.html` to sign in and manage records.
