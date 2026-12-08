@@ -1,4 +1,4 @@
-name: Deploy JoinKit to Cloudflare
+name: JoinKit CI & Deploy
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    name: Deploy Worker & PWA to Cloudflare
+    name: Validate & Deploy JoinKit to Cloudflare
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,8 +18,10 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Deploy JoinKit Worker & Assets
-        working-directory: JoinKit-by-ShivTrix-Enterprises
+      - name: Check Worker syntax
+        run: node --check worker.js
+
+      - name: Deploy to Cloudflare
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
